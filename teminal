@@ -1,0 +1,56 @@
+Tôi không truy cập được máy của bạn, nên bạn chạy các lệnh sau trên Pi rồi gửi kết quả cho tôi đọc. “Bộ nhớ” có hai nghĩa là RAM và dung lượng thẻ nhớ, nên tôi gộp cả hai.
+
+1. RAM và swap
+
+bash
+free -h
+
+Nhìn cột available ở dòng Mem. Nếu còn trên khoảng 200 MB thì ổn. Nếu Swap đang dùng nhiều (hàng trăm MB) thì Pi thiếu RAM.
+
+2. Dung lượng thẻ nhớ hoặc ổ đĩa
+
+bash
+df -h /
+
+Nhìn cột Use%. Dưới 80% là ổn. Trên 90% bạn nên dọn ngay, vì database và việc build Docker đều cần chỗ trống.
+
+3. Dung lượng ứng dụng đang chiếm
+
+bash
+cd ~/my-pi-project/flashcard2
+sudo du -sh data data/uploads backups
+docker system df
+data là database và ảnh, backups là các bản sao lưu.
+docker system df cho biết Docker dùng bao nhiêu cho image, container và bộ nhớ đệm build.
+
+4. Xem ứng dụng dùng bao nhiêu RAM
+
+bash
+docker stats --no-stream
+
+Ứng dụng này thường chỉ dùng vài chục MB.
+
+5. Nhiệt độ và tình trạng nguồn (hay gây treo Pi)
+
+bash
+vcgencmd measure_temp
+vcgencmd get_throttled
+
+Nhiệt độ trên khoảng 80 độ C là quá nóng. Kết quả throttled=0x0 là bình thường. Giá trị khác 0x0 nghĩa là Pi từng bị thiếu điện hoặc quá nhiệt, và bạn nên đổi nguồn 5V 3A chính hãng.
+
+6. Kiểm tra lỗi ghi đĩa trên thẻ nhớ
+
+bash
+sudo dmesg | grep -i -E "mmc|i/o error|ext4-fs error" | tail
+
+Nếu có dòng báo lỗi, thẻ nhớ có thể đang hỏng.
+
+Nếu cần dọn dung lượng
+
+Dọn bộ nhớ đệm build và image không dùng của Docker: docker builder prune -f và docker image prune -f. Hai lệnh này không đụng tới container đang chạy hay dữ liệu trong data.
+Bản sao lưu tự xóa sau 14 ngày. Muốn giảm, chạy sudo ./setup-auto-backup.sh 03:00 7 để chỉ giữ 7 ngày.
+Đừng xóa thư mục data, vì đó là dữ liệu thật của bạn.
+
+Về tốc độ: lúc build trước, mỗi bước mất hàng trăm giây cho thấy thẻ nhớ rất chậm. Nếu dmesg có lỗi hoặc df gần đầy thì nên thay thẻ nhớ chất lượng tốt hơn, hoặc dùng ổ SSD/USB.
+
+Bạn gửi kết quả free -h, df -h / và vcgencmd get_throttled, tôi sẽ đánh giá tình trạng giúp bạn.
