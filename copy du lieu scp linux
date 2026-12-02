@@ -22,3 +22,21 @@ bash
 rsync -avz --progress maintenance/ pi@192.168.1.50:/home/pi/maintenance/
 
 rsync chỉ gửi phần thay đổi, nên rất hợp khi bạn sửa code trên PC rồi đẩy sang Pi nhiều lần. Thêm --exclude '.env' nếu không muốn ghi đè file cấu hình trên Pi.
+
+
+1. Chuyển file nhanh bằng scp (qua SSH)
+Máy đích cần bật dịch vụ SSH (openssh-server). Bạn cần biết username và địa chỉ IP LAN của máy kia (kiểm tra IP bằng lệnh ip a hoặc hostname -I).
+
+Copy file từ máy hiện tại sang máy khác:
+
+Bash
+scp /duong/dan/file.zip user@192.168.1.50:/thu/muc/dich/
+Copy cả thư mục (thêm -r):
+
+Bash
+scp -r /duong/dan/thu_muc user@192.168.1.50:/thu/muc/dich/
+Tải file từ máy khác về máy hiện tại:
+
+Bash
+scp user@192.168.1.50:/duong/dan/file_tren_may_kia.zip /thu/muc/luu/
+Lưu ý: scp mặc định là copy. Nếu muốn di chuyển (xóa file ở máy nguồn sau khi chuyển xong), bạn có thể thêm cờ --remove-source-files nếu dùng rsync, hoặc xóa file nguồn thủ công sau khi kiểm tra file đích đã toàn vẹn.
