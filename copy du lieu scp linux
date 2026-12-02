@@ -1,0 +1,24 @@
+1. scp (đơn giản nhất)
+
+Chạy trên máy đang có file:
+
+bash
+scp maintenance-phase1.zip pi@192.168.1.50:/home/pi/
+pi là tên người dùng trên Pi, 192.168.1.50 là IP của Pi (xem bằng hostname -I trên Pi).
+Dấu : và đường dẫn phía sau là thư mục đích.
+Lần đầu sẽ hỏi xác nhận khóa, gõ yes rồi nhập mật khẩu.
+
+Copy cả thư mục:
+
+bash
+scp -r maintenance pi@192.168.1.50:/home/pi/
+
+Copy từ máy khác về máy hiện tại thì đảo thứ tự:
+
+bash
+scp pi@192.168.1.50:/home/pi/file.txt ./
+2. rsync (tốt khi cập nhật nhiều lần)
+bash
+rsync -avz --progress maintenance/ pi@192.168.1.50:/home/pi/maintenance/
+
+rsync chỉ gửi phần thay đổi, nên rất hợp khi bạn sửa code trên PC rồi đẩy sang Pi nhiều lần. Thêm --exclude '.env' nếu không muốn ghi đè file cấu hình trên Pi.
